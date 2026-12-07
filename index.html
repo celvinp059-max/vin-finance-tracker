@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>VIN — Monthly Finance Tracker</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d2e;--panel2:#18263a;--line:#26364d;--text:#edf3fb;--muted:#93a4ba;--green:#54d6a0;--blue:#83b7ff;--red:#ff8585;--gold:#f3c96b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1000px 500px at 90% -10%,#1b3450 0%,transparent 60%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:980px;margin:auto;padding:28px 18px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:24px}.brand{font-weight:800;letter-spacing:.16em;color:var(--green);font-size:13px}.sub{color:var(--muted);font-size:13px}.pill{border:1px solid var(--line);border-radius:99px;padding:7px 11px;color:var(--muted);font-size:12px}
+h1{font-size:clamp(27px,5vw,40px);line-height:1.1;margin:8px 0}.intro{color:var(--muted);max-width:650px;margin:0 0 24px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.card{background:linear-gradient(145deg,var(--panel),#101a29);border:1px solid var(--line);border-radius:17px;padding:17px;min-width:0}.metric-label{font-size:12px;color:var(--muted)}.metric{font-size:clamp(20px,3vw,27px);font-weight:750;margin-top:5px;overflow-wrap:anywhere}.green{color:var(--green)}.blue{color:var(--blue)}.gold{color:var(--gold)}.section{margin-top:24px}.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:12px}.section h2{font-size:18px;margin:0}.hint{color:var(--muted);font-size:12px}.controls{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.field{display:flex;flex-direction:column;gap:5px;flex:1;min-width:150px}.field label{font-size:12px;color:var(--muted)}input,select,textarea{width:100%;background:#0b1524;border:1px solid var(--line);border-radius:10px;padding:11px 12px;color:var(--text);font:inherit;outline:none}input:focus,textarea:focus{border-color:var(--blue)}.allocation{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}.allocation:last-child{border:0}.check{width:22px;height:22px;accent-color:var(--green)}.alloc-title{font-weight:650}.alloc-note{font-size:12px;color:var(--muted)}.alloc-right{text-align:right;min-width:130px}.amount{font-weight:750;font-variant-numeric:tabular-nums}.date{margin-top:6px;max-width:155px;padding:7px;font-size:12px}.done .alloc-title{text-decoration:line-through;color:var(--muted)}.progress{height:9px;background:#26364d;border-radius:20px;overflow:hidden;margin-top:13px}.progress>div{height:100%;background:linear-gradient(90deg,#36b889,#8be0b9);width:0%;transition:width .2s}.expense-form{display:grid;grid-template-columns:1fr 1fr 1.2fr auto;gap:9px;align-items:end}.btn{border:0;border-radius:10px;padding:11px 15px;background:var(--green);color:#092018;font-weight:750;cursor:pointer}.btn.secondary{background:#24354b;color:var(--text);border:1px solid var(--line)}.btn.danger{background:#48262d;color:#ffb2b2;padding:7px 10px}.expense{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.expense small{display:block;color:var(--muted)}.empty{color:var(--muted);text-align:center;padding:22px 8px}.footer{color:var(--muted);font-size:12px;text-align:center;margin-top:26px}.notice{border:1px solid #40516a;background:#17263a;border-radius:12px;padding:12px 14px;color:#c5d3e5;font-size:13px;margin-top:14px}
+@media(max-width:680px){.grid{grid-template-columns:1fr 1fr}.grid .card:first-child{grid-column:span 2}.expense-form{grid-template-columns:1fr 1fr}.expense-form .wide{grid-column:span 2}.alloc-right{min-width:105px}.date{max-width:130px}.top{align-items:flex-start}}
+@media(max-width:420px){.grid{grid-template-columns:1fr 1fr}.allocation{gap:8px}.alloc-right{min-width:95px}.amount{font-size:13px}}
+</style>
+</head>
+<body><main>
+<header class="top"><div><div class="brand">VIN / PERSONAL FINANCE</div><div class="sub">Ruang kontrol keuangan bulanan</div></div><div class="pill">Versi 1.0 · Data tersimpan di perangkat</div></header>
+<h1>Uang lo, arah lo.</h1><p class="intro">Catat saldo awal, sisihkan sesuai rencana, lalu centang setelah uang benar-benar dipindahkan. Vin bantu hitung sisa saldo dan pengeluaran tak terduga.</p>
+<div class="controls">
+ <div class="field"><label for="month">Bulan pencatatan</label><input id="month" type="month" value="2027-01"></div>
+ <div class="field"><label for="opening">Saldo awal bulan (Rp)</label><input id="opening" type="number" min="0" step="1000" value="6500000"></div>
+</div>
+<div class="grid">
+ <div class="card"><div class="metric-label">Saldo belum disisihkan</div><div class="metric green" id="remaining">Rp6.500.000</div><div class="hint">Berkurang saat alokasi dicentang</div></div>
+ <div class="card"><div class="metric-label">Sudah dialokasikan</div><div class="metric blue" id="allocated">Rp0</div></div>
+ <div class="card"><div class="metric-label">Sisa / lebih dari rencana</div><div class="metric gold" id="surplus">Rp0</div></div>
+</div>
+<div class="section card">
+ <div class="section-head"><div><h2>Rencana alokasi bulanan</h2><div class="hint">Centang setelah uang benar-benar disisihkan.</div></div><div class="hint" id="progressText">0 dari 5</div></div>
+ <div class="progress"><div id="progressBar"></div></div>
+ <div id="allocations"></div>
+ <div class="notice">Target awal berdasarkan rencana: orang tua Rp2 juta, dana darurat Rp1,5 juta, tabungan pribadi Rp1 juta, emas Rp500 ribu, dan biaya hidup Rp1,5 juta. Semua nominal bisa lo ubah.</div>
+</div>
+<div class="section card">
+ <div class="section-head"><div><h2>Pengeluaran tidak terduga</h2><div class="hint">Masukkan pengeluaran di luar alokasi rutin.</div></div><div class="amount" id="expenseTotal">Rp0</div></div>
+ <div class="expense-form">
+  <div class="field"><label for="expDate">Tanggal</label><input id="expDate" type="date"></div>
+  <div class="field"><label for="expAmount">Nominal (Rp)</label><input id="expAmount" type="number" min="1" placeholder="Contoh: 150000"></div>
+  <div class="field wide"><label for="expNote">Untuk apa?</label><input id="expNote" maxlength="90" placeholder="Contoh: servis motor"></div>
+  <button class="btn" id="addExpense">Tambah</button>
+ </div>
+ <div id="expenses"><div class="empty">Belum ada pengeluaran tercatat.</div></div>
+</div>
+<div class="section card">
+ <div class="section-head"><div><h2>Ringkasan bulan ini</h2><div class="hint">Angka diperbarui otomatis.</div></div></div>
+ <div class="expense"><div>Saldo awal</div><div class="amount" id="sumOpening">Rp6.500.000</div></div>
+ <div class="expense"><div>Total alokasi yang sudah dicentang</div><div class="amount" id="sumAllocated">Rp0</div></div>
+ <div class="expense"><div>Total pengeluaran tidak terduga</div><div class="amount" id="sumExpenses">Rp0</div></div>
+ <div class="expense"><div><b>Sisa saldo setelah alokasi & pengeluaran tak terduga</b></div><div class="amount green" id="netBalance">Rp6.500.000</div></div>
+ <div class="hint" style="margin-top:10px">Catatan: pengeluaran tak terduga dicatat terpisah dan tidak otomatis mengubah checklist alokasi.</div>
+</div>
+<div class="footer">Dibuat untuk bantu lo konsisten. Evaluasi setiap akhir bulan — bukan cuma lihat uangnya, tapi juga kebiasaannya.</div>
+</main>
+<script>
+const defaults=[
+ {id:'parents',name:'Orang tua & kebutuhan rumah',amount:2000000,note:'Termasuk kebutuhan rumah dan bantuan mendesak sesekali.'},
+ {id:'emergency',name:'Dana darurat · SeaBank',amount:1500000,note:'Target awal Rp9 juta, lalu naik ke Rp15–17 juta.'},
+ {id:'personal',name:'Tabungan pribadi',amount:1000000,note:'Target Rp12 juta dalam 1 tahun.'},
+ {id:'gold',name:'Tabungan emas',amount:500000,note:'Penambahan emas rutin setiap bulan.'},
+ {id:'living',name:'Biaya hidup & refreshing',amount:1500000,note:'Anggaran untuk kebutuhan pribadi dan refreshing.'}
+];
+const $=id=>document.getElementById(id), rupiah=n=>'Rp'+Math.round(n||0).toLocaleString('id-ID');
+let state={};
+function key(){return 'vin-finance-'+$('month').value}
+function load(){try{state=JSON.parse(localStorage.getItem(key()))||{opening:6500000,items:defaults.map(x=>({...x,checked:false,date:''})),expenses:[]}}catch(e){state={opening:6500000,items:defaults.map(x=>({...x,checked:false,date:''})),expenses:[]}}
+ if(!state.items)state.items=defaults.map(x=>({...x,checked:false,date:''})); if(!state.expenses)state.expenses=[];
+ $('opening').value=state.opening??6500000; render();}
+function save(){state.opening=Math.max(0,Number($('opening').value)||0);localStorage.setItem(key(),JSON.stringify(state));render()}
+function render(){
+ $('allocations').innerHTML='';
+ state.items.forEach((it,i)=>{
+  const row=document.createElement('div');row.className='allocation'+(it.checked?' done':'');
+  const cb=document.createElement('input');cb.type='checkbox';cb.className='check';cb.checked=!!it.checked;cb.setAttribute('aria-label','Tandai '+it.name);
+  cb.addEventListener('change',()=>{it.checked=cb.checked;save()});
+  const mid=document.createElement('div');const title=document.createElement('div');title.className='alloc-title';title.textContent=it.name;
+  const note=document.createElement('div');note.className='alloc-note';note.textContent=it.note||'Alokasi bulanan';
+  mid.append(title,note);
+  const right=document.createElement('div');right.className='alloc-right';
+  const amount=document.createElement('input');amount.type='number';amount.min='0';amount.step='1000';amount.value=it.amount;amount.className='amount';amount.style.textAlign='right';amount.style.padding='7px';amount.addEventListener('change',()=>{it.amount=Math.max(0,Number(amount.value)||0);save()});
+  const date=document.createElement('input');date.type='date';date.className='date';date.value=it.date||'';date.title='Tanggal uang disisihkan';date.addEventListener('change',()=>{it.date=date.value;localStorage.setItem(key(),JSON.stringify(state))});
+  right.append(amount,date);row.append(cb,mid,right);$('allocations').append(row);
+ });
+ const allocated=state.items.filter(x=>x.checked).reduce((s,x)=>s+Number(x.amount||0),0);
+ const plan=state.items.reduce((s,x)=>s+Number(x.amount||0),0),opening=Number(state.opening)||0;
+ const expenses=state.expenses.reduce((s,x)=>s+Number(x.amount||0),0);
+ $('remaining').textContent=rupiah(opening-allocated);$('allocated').textContent=rupiah(allocated);
+ $('surplus').textContent=rupiah(opening-plan);$('sumOpening').textContent=rupiah(opening);$('sumAllocated').textContent=rupiah(allocated);
+ $('expenseTotal').textContent=rupiah(expenses);$('sumExpenses').textContent=rupiah(expenses);$('netBalance').textContent=rupiah(opening-allocated-expenses);
+ const count=state.items.filter(x=>x.checked).length;$('progressText').textContent=count+' dari '+state.items.length+' selesai';
+ $('progressBar').style.width=(state.items.length?count/state.items.length*100:0)+'%';
+ $('expenses').innerHTML='';
+ if(!state.expenses.length){$('expenses').innerHTML='<div class="empty">Belum ada pengeluaran tercatat.</div>'}
+ state.expenses.forEach((e,i)=>{const row=document.createElement('div');row.className='expense';const info=document.createElement('div');info.textContent=e.note;const small=document.createElement('small');small.textContent=e.date;info.append(small);const amt=document.createElement('div');amt.className='amount';amt.textContent=rupiah(e.amount);const del=document.createElement('button');del.className='btn danger';del.textContent='Hapus';del.addEventListener('click',()=>{state.expenses.splice(i,1);save()});row.append(info,amt,del);$('expenses').append(row)});
+}
+$('opening').addEventListener('change',save);
+$('month').addEventListener('change',load);
+$('addExpense').addEventListener('click',()=>{const date=$('expDate').value,amount=Number($('expAmount').value),note=$('expNote').value.trim();if(!date||amount<=0||!note){alert('Isi tanggal, nominal, dan keterangan pengeluaran dulu ya.');return}
+ state.expenses.push({date,amount,note});$('expAmount').value='';$('expNote').value='';save()});
+$('expDate').value=new Date().toISOString().slice(0,10);load();
+</script></body></html>
